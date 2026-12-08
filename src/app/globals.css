@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+/*
+  Phantom Studio design tokens — white, glass, Phantom purple.
+  Accent  = Phantom violet (#7C6CC6 deep / #B1A3E6 soft)
+  Ring    = attention blue (needs review / completed), distinct from the accent on purpose.
+*/
+@theme {
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --color-ink: #121216;
+  --color-ink-2: #3d3d48;
+  --color-ink-3: #6e6e7c;
+  --color-ink-4: #a2a2b0;
+  --color-line: rgb(18 18 22 / 0.08);
+  --color-line-2: rgb(18 18 22 / 0.14);
+  --color-canvas: #f6f5fa;
+
+  --color-violet-50: #f6f4fd;
+  --color-violet-100: #eeeafb;
+  --color-violet-200: #ddd6f6;
+  --color-violet-300: #c7bcf0;
+  --color-violet-400: #b1a3e6;
+  --color-violet-500: #9686d8;
+  --color-violet-600: #7c6cc6;
+  --color-violet-700: #6656b0;
+  --color-violet-800: #4f4290;
+  --color-violet-900: #362d66;
+
+  --color-ring-blue: #3b82f6;
+  --color-ok: #16a34a;
+  --color-warn: #d97706;
+  --color-bad: #dc2626;
+
+  --radius-glass: 20px;
+  --shadow-glass: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 2px rgb(30 20 70 / 0.04), 0 8px 32px -8px rgb(60 40 140 / 0.10);
+  --shadow-glass-lg: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 2px 6px rgb(30 20 70 / 0.05), 0 24px 64px -16px rgb(60 40 140 / 0.22);
+  --shadow-pop: 0 30px 80px -20px rgb(40 25 110 / 0.35), 0 0 0 1px rgb(18 18 22 / 0.06);
+
+  --animate-shimmer: shimmer 2.2s linear infinite;
+  --animate-ring-pulse: ring-pulse 2.4s ease-in-out infinite;
+  --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-scale-in: scale-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes ring-pulse {
+    0%, 100% { box-shadow: 0 0 0 2px var(--color-ring-blue), 0 0 0 6px rgb(59 130 246 / 0.18), 0 10px 40px -8px rgb(59 130 246 / 0.45); }
+    50% { box-shadow: 0 0 0 2px var(--color-ring-blue), 0 0 0 10px rgb(59 130 246 / 0.06), 0 10px 50px -6px rgb(59 130 246 / 0.6); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+    min-height: 100dvh;
+    background-image:
+      radial-gradient(1200px 600px at 8% -10%, rgb(177 163 230 / 0.35), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgb(147 197 253 / 0.22), transparent 60%),
+      radial-gradient(1000px 700px at 50% 110%, rgb(221 214 246 / 0.5), transparent 60%);
+    background-attachment: fixed;
+  }
+  ::selection { background: rgb(177 163 230 / 0.45); }
+  :focus-visible { outline: 2px solid var(--color-violet-500); outline-offset: 2px; border-radius: 8px; }
+  * { scrollbar-width: thin; scrollbar-color: rgb(18 18 22 / 0.18) transparent; }
+}
+
+@layer components {
+  /* Frosted glass surface. Use for cards, panels, popovers. */
+  .glass {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.62));
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid rgb(255 255 255 / 0.85);
+    box-shadow: var(--shadow-glass);
+    border-radius: var(--radius-glass);
+  }
+  .glass-strong {
+    background: rgb(255 255 255 / 0.9);
+    backdrop-filter: blur(32px) saturate(180%);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    border: 1px solid rgb(255 255 255 / 0.95);
+    box-shadow: var(--shadow-pop);
+    border-radius: 24px;
+  }
+  .glass-inset {
+    background: rgb(18 18 22 / 0.035);
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+  }
+  /* Blue attention ring — needs review / just completed. */
+  .ring-attention { animation: var(--animate-ring-pulse); }
+  /* Working shimmer overlay. */
+  .shimmer {
+    background-image: linear-gradient(110deg, transparent 30%, rgb(177 163 230 / 0.28) 50%, transparent 70%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+  .text-gradient {
+    background: linear-gradient(90deg, var(--color-violet-700), var(--color-violet-500) 60%, #60a5fa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .label-caps { @apply text-[11px] font-medium uppercase tracking-[0.08em] text-ink-3; }
+}

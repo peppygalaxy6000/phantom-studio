@@ -1,0 +1,40 @@
+{
+  "name": "phantom-studio",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "node scripts/run.mjs dev",
+    "build": "next build",
+    "start": "node scripts/run.mjs start",
+    "lint": "eslint",
+    "worker": "tsx src/server/worker/main.ts",
+    "ps": "tsx bin/ps.ts",
+    "preflight": "node scripts/preflight.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-wasm": "^2.6.2",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.88.0",
+    "nanoid": "^5.1.16",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  },
+  "description": "Free open-source AI ad studio. Bring your own agent (Claude Code, Codex, Grok) and your own generation keys.",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "license": "MIT"
+}

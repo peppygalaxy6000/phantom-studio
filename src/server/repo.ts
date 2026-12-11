@@ -3,11 +3,13 @@
 import { nanoid } from "nanoid";
 import { all, get, run, j, type Row } from "./db";
 import type {
+  Ad,
   Asset,
   Brand,
   BrainItem,
   BrainSection,
   ChatMessage,
+  CompetitorAd,
   CostEntry,
   EventType,
   ID,
@@ -178,7 +180,7 @@ export const brands = {
     return brands.get(id);
   },
   remove(id: ID) {
-    for (const t of ["brain_items", "videos", "assets", "costs", "chat_messages", "integrations"]) run(`DELETE FROM ${t} WHERE brand_id = ?`, id);
+    for (const t of ["brain_items", "videos", "assets", "costs", "chat_messages", "integrations", "ads", "competitor_ads"]) run(`DELETE FROM ${t} WHERE brand_id = ?`, id);
     run("DELETE FROM brands WHERE id = ?", id);
   },
 };
@@ -254,6 +256,7 @@ export const brain = {
     const b = brain.get(id);
     if (!b) return;
     run("DELETE FROM brain_items WHERE id = ?", id);
+    if (b.section === "competitor") run("DELETE FROM competitor_ads WHERE competitor_id = ?", id);
     emit("brain.updated", { brandId: b.brandId, data: { id, section: b.section, op: "delete" } });
   },
 };
@@ -701,3 +704,173 @@ export function clearChat(brandId: ID | null) {
   run("DELETE FROM chat_messages WHERE brand_id IS ?", brandId);
   emit("chat.message", { brandId, data: { cleared: true } });
 }
+
+// ─── Ads (tree map) ─────────────────────────────────────────────────────────
+// Added for the Tree map: ideas and live ads, each under a product and (optionally) an angle.
+function toAd(r: Row): Ad {
+  return {
+    id: r.id as string,
+    brandId: r.brand_id as string,
+    productId: (r.product_id as string) ?? null,
+    angleId: (r.angle_id as string) ?? null,
+    title: r.title as string,
+    status: r.status as Ad["status"],
+    source: r.source as Ad["source"],
+    format: r.format as string,
+    hook: r.hook as string,
+    script: r.script as string,
+    outline: r.outline as string,
+    assetId: (r.asset_id as string) ?? null,
+    videoId: (r.video_id as string) ?? null,
+    libraryUrl: (r.library_url as string) ?? null,
+    startDate: (r.start_date as string) ?? null,
+    daysRunning: (r.days_running as number) ?? null,
+    reference: j.parse(r.reference, null),
+    metrics: j.parse(r.metrics, null),
+    data: j.parse(r.data, {}),
+    createdAt: r.created_at as number,
+    updatedAt: r.updated_at as number,
+  };
+}
+type AdInput = Pick<Ad, "brandId" | "title"> & Partial<Omit<Ad, "id" | "brandId" | "title" | "createdAt" | "updatedAt">>;
+export const ads = {
+  list: (brandId: ID): Ad[] => all("SELECT * FROM ads WHERE brand_id = ? ORDER BY created_at", brandId).map(toAd),
+  get: (id: ID) => {
+    const r = get("SELECT * FROM ads WHERE id = ?", id);
+    return r ? toAd(r) : null;
+  },
+  create(a: AdInput): Ad {
+    const id = newId("ad_");
+    const t = now();
+    run(
+      "INSERT INTO ads (id, brand_id, product_id, angle_id, title, status, source, format, hook, script, outline, asset_id, video_id, library_url, start_date, days_running, reference, metrics, data, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+      id,
+      a.brandId,
+      a.productId ?? null,
+      a.angleId ?? null,
+      a.title,
+      a.status ?? "idea",
+      a.source ?? "idea",
+      a.format ?? "",
+      a.hook ?? "",
+      a.script ?? "",
+      a.outline ?? "",
+      a.assetId ?? null,
+      a.videoId ?? null,
+      a.libraryUrl ?? null,
+      a.startDate ?? null,
+      a.daysRunning ?? null,
+      a.reference ? j.str(a.reference) : null,
+      a.metrics ? j.str(a.metrics) : null,
+      j.str(a.data ?? {}),
+      t,
+      t,
+    );
+    emit("ad.updated", { brandId: a.brandId, data: { id, op: "create" } });
+    return ads.get(id)!;
+  },
+  update(id: ID, patch: Partial<Omit<Ad, "id" | "brandId" | "createdAt" | "updatedAt">>) {
+    const a = ads.get(id);
+    if (!a) return null;
+    const n = { ...a, ...patch };
+    run(
+      "UPDATE ads SET product_id=?, angle_id=?, title=?, status=?, source=?, format=?, hook=?, script=?, outline=?, asset_id=?, video_id=?, library_url=?, start_date=?, days_running=?, reference=?, metrics=?, data=?, updated_at=? WHERE id=?",
+      n.productId,
+      n.angleId,
+      n.title,
+      n.status,
+      n.source,
+      n.format,
+      n.hook,
+      n.script,
+      n.outline,
+      n.assetId,
+      n.videoId,
+      n.libraryUrl,
+      n.startDate,
+      n.daysRunning,
+      n.reference ? j.str(n.reference) : null,
+      n.metrics ? j.str(n.metrics) : null,
+      j.str(n.data ?? {}),
+      now(),
+      id,
+    );
+    emit("ad.updated", { brandId: a.brandId, data: { id, op: "update" } });
+    return ads.get(id);
+  },
+  remove(id: ID) {
+    const a = ads.get(id);
+    if (!a) return;
+    run("DELETE FROM ads WHERE id = ?", id);
+    emit("ad.updated", { brandId: a.brandId, data: { id, op: "delete" } });
+  },
+};
+
+// ─── Competitor ads (Competitors page) ──────────────────────────────────────
+function toCompetitorAd(r: Row): CompetitorAd {
+  return {
+    id: r.id as string,
+    brandId: r.brand_id as string,
+    competitorId: r.competitor_id as string,
+    libraryUrl: (r.library_url as string) ?? null,
+    startDate: (r.start_date as string) ?? null,
+    daysRunning: (r.days_running as number) ?? null,
+    active: !!r.active,
+    format: r.format as string,
+    hook: r.hook as string,
+    copy: r.copy as string,
+    platforms: j.parse(r.platforms, []),
+    screenshotPath: (r.screenshot_path as string) ?? null,
+    videoPath: (r.video_path as string) ?? null,
+    notes: r.notes as string,
+    createdAt: r.created_at as number,
+  };
+}
+type CompetitorAdInput = Pick<CompetitorAd, "brandId" | "competitorId"> & Partial<Omit<CompetitorAd, "id" | "brandId" | "competitorId" | "createdAt">>;
+export const competitorAds = {
+  /** Longest-running first. */
+  list: (brandId: ID, competitorId?: ID): CompetitorAd[] =>
+    (competitorId
+      ? all("SELECT * FROM competitor_ads WHERE brand_id = ? AND competitor_id = ? ORDER BY COALESCE(days_running, -1) DESC, created_at", brandId, competitorId)
+      : all("SELECT * FROM competitor_ads WHERE brand_id = ? ORDER BY COALESCE(days_running, -1) DESC, created_at", brandId)
+    ).map(toCompetitorAd),
+  get: (id: ID) => {
+    const r = get("SELECT * FROM competitor_ads WHERE id = ?", id);
+    return r ? toCompetitorAd(r) : null;
+  },
+  /** Adds an ad, or updates the one with the same libraryUrl for this competitor. */
+  upsert(a: CompetitorAdInput): CompetitorAd {
+    const dup = a.libraryUrl
+      ? get<{ id: string }>("SELECT id FROM competitor_ads WHERE competitor_id = ? AND library_url = ?", a.competitorId, a.libraryUrl)
+      : undefined;
+    const cur = dup ? competitorAds.get(dup.id) : null;
+    const n = { active: true, format: "", hook: "", copy: "", platforms: [], notes: "", ...(cur ?? {}), ...a };
+    const id = cur?.id ?? newId("cad_");
+    run(
+      "INSERT INTO competitor_ads (id, brand_id, competitor_id, library_url, start_date, days_running, active, format, hook, copy, platforms, screenshot_path, video_path, notes, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET library_url=excluded.library_url, start_date=excluded.start_date, days_running=excluded.days_running, active=excluded.active, format=excluded.format, hook=excluded.hook, copy=excluded.copy, platforms=excluded.platforms, screenshot_path=excluded.screenshot_path, video_path=excluded.video_path, notes=excluded.notes",
+      id,
+      n.brandId,
+      n.competitorId,
+      n.libraryUrl ?? null,
+      n.startDate ?? null,
+      n.daysRunning ?? null,
+      n.active ? 1 : 0,
+      n.format,
+      n.hook,
+      n.copy,
+      j.str(n.platforms),
+      n.screenshotPath ?? null,
+      n.videoPath ?? null,
+      n.notes,
+      cur?.createdAt ?? now(),
+    );
+    emit("ad.updated", { brandId: n.brandId, data: { id, competitorId: n.competitorId } });
+    return competitorAds.get(id)!;
+  },
+  remove(id: ID) {
+    const a = competitorAds.get(id);
+    if (!a) return;
+    run("DELETE FROM competitor_ads WHERE id = ?", id);
+    emit("ad.updated", { brandId: a.brandId, data: { id, op: "delete" } });
+  },
+};

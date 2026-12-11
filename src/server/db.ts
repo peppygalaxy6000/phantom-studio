@@ -78,6 +78,23 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   id TEXT PRIMARY KEY, brand_id TEXT, role TEXT NOT NULL, content TEXT NOT NULL, job_id TEXT, created_at INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS ads (
+  id TEXT PRIMARY KEY, brand_id TEXT NOT NULL, product_id TEXT, angle_id TEXT, title TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'idea', source TEXT NOT NULL DEFAULT 'idea', format TEXT NOT NULL DEFAULT '',
+  hook TEXT NOT NULL DEFAULT '', script TEXT NOT NULL DEFAULT '', outline TEXT NOT NULL DEFAULT '',
+  asset_id TEXT, video_id TEXT, library_url TEXT, start_date TEXT, days_running INTEGER,
+  reference TEXT, metrics TEXT, data TEXT NOT NULL DEFAULT '{}', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ads_brand ON ads(brand_id, created_at);
+
+CREATE TABLE IF NOT EXISTS competitor_ads (
+  id TEXT PRIMARY KEY, brand_id TEXT NOT NULL, competitor_id TEXT NOT NULL, library_url TEXT, start_date TEXT,
+  days_running INTEGER, active INTEGER NOT NULL DEFAULT 1, format TEXT NOT NULL DEFAULT '', hook TEXT NOT NULL DEFAULT '',
+  copy TEXT NOT NULL DEFAULT '', platforms TEXT NOT NULL DEFAULT '[]', screenshot_path TEXT, video_path TEXT,
+  notes TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS competitor_ads_brand ON competitor_ads(brand_id, competitor_id);
+
 CREATE TABLE IF NOT EXISTS integrations (
   kind TEXT NOT NULL, brand_id TEXT NOT NULL, config TEXT NOT NULL DEFAULT '{}', updated_at INTEGER NOT NULL,
   PRIMARY KEY (kind, brand_id)

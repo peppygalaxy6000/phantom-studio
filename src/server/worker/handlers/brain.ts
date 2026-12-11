@@ -162,7 +162,8 @@ ${ads.length ? `Active ads from the Meta Ad Library (JSON, copy and page names):
 2. Work out their angles, hooks, offers and formats: which messages repeat (long-running ads = likely winners), who they target, what they promise.
 3. Save/merge the competitor item: \`./phantom brain add --json '{"section":"competitor","title":"${q.replace(/"/g, "'")}","body":"…summary…","data":{"url":"…","adLibraryUrl":"…","notes":["…"]}}'\`.
 4. Add 2–5 angle ideas and hooks that would beat them for OUR product (section angle/hook, status "idea"), grounded in our Brain. Never copy their wording.
-5. If an ad's video URL is public, you may import it as a reference: \`./phantom library import "<url>" --folder "Competitors/${q.replace(/[\\/"]/g, "-")}"\`.
+5. Save the ads you found on the Competitors page (only ones you actually saw, with their real start dates): \`./phantom competitor add-ads <competitorId> --file ads.json\` (see TOOL.md). Use the competitor item's id from step 3.
+6. If an ad's video URL is public, you may import it as a reference: \`./phantom library import "<url>" --folder "Competitors/${q.replace(/[\\/"]/g, "-")}"\`.
 `);
 }
 

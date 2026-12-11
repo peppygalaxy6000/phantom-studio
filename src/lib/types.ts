@@ -135,6 +135,89 @@ export interface CompetitorData {
   adLibraryUrl?: string;
   notes?: string[];
   adAssetIds?: ID[];
+  country?: string; // ISO code, e.g. "US"
+}
+
+// ─── Competitor ads (Competitors page) ─────────────────────────────────────
+/** One ad a competitor is running (or ran), imported from the Meta Ad Library or added by hand. */
+export interface CompetitorAd {
+  id: ID;
+  brandId: ID;
+  competitorId: ID; // BrainItem id, section "competitor"
+  libraryUrl: string | null; // link out (Ad Library / TikTok)
+  startDate: string | null; // YYYY-MM-DD the ad started running
+  /** Days it has been running, as recorded at import (long-running = likely working). */
+  daysRunning: number | null;
+  active: boolean;
+  format: string; // "UGC talking head", "Static", …
+  hook: string; // opening line / headline
+  copy: string; // primary text
+  platforms: string[]; // facebook, instagram, tiktok…
+  /** Media paths relative to PHANTOM_HOME (serve with fileUrl). Not Library assets: they are someone else's ads. */
+  screenshotPath: string | null;
+  videoPath: string | null;
+  notes: string;
+  createdAt: number;
+}
+
+/** GET /api/competitors */
+export interface CompetitorsView {
+  competitors: (BrainItem & { ads: CompetitorAd[] })[];
+  summary: {
+    competitors: number;
+    ads: number;
+    formats: { format: string; count: number }[];
+    /** Longest-running first, across every competitor. */
+    longestRunning: (CompetitorAd & { competitor: string })[];
+  };
+}
+
+// ─── Ads (Tree map: Product → Angle → Ad) ───────────────────────────────────
+export type AdStatus = "idea" | "approved" | "in_production" | "ready" | "live" | "paused" | "winner" | "dead";
+export const AD_STATUSES: AdStatus[] = ["idea", "approved", "in_production", "ready", "live", "paused", "winner", "dead"];
+/** Where an ad came from: an idea (agent or manual), running on Meta, made in Phantom, … */
+export type AdSource = "idea" | "meta" | "phantom" | "manual";
+
+/**
+ * An ad as the tree map sees it. Ideas and live ads live in the `ads` table; videos from the Create board
+ * are shown alongside them (see /api/tree), so an ad can also point at a Video.
+ */
+export interface Ad {
+  id: ID;
+  brandId: ID;
+  productId: ID | null; // BrainItem, section "product"
+  angleId: ID | null; // BrainItem, section "angle"
+  title: string;
+  status: AdStatus;
+  source: AdSource;
+  format: string;
+  hook: string;
+  script: string;
+  outline: string;
+  assetId: ID | null; // the creative in the Library, if there is one
+  videoId: ID | null; // the Create card that made it, if any
+  libraryUrl: string | null; // Meta Ad Library / live ad link
+  startDate: string | null;
+  daysRunning: number | null;
+  /** The ad it was modelled on. screenshotPath is relative to PHANTOM_HOME. */
+  reference: { brand?: string; url?: string; screenshotPath?: string | null; why?: string } | null;
+  /** Real numbers from Meta when connected. Never filled with made-up values. */
+  metrics: { spend?: number; impressions?: number; ctr?: number; cpa?: number; roas?: number; purchases?: number } | null;
+  /** Extras, e.g. translations: [{ language, hook, script }]. */
+  data: Record<string, unknown>;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** GET /api/tree */
+export interface TreeView {
+  products: BrainItem[];
+  angles: BrainItem[];
+  /** Ads table rows plus Create-board videos (source "phantom", id = video id) not already linked to an ad. */
+  ads: (Ad & { kind: "ad" | "video" })[];
+  /** The Library assets the tree shows (ad creatives, product images), by id. */
+  assets: Record<ID, Pick<Asset, "id" | "kind" | "name" | "width" | "height" | "durationSec">>;
+  metaConnected: boolean;
 }
 
 // ─── Formats ────────────────────────────────────────────────────────────────
@@ -358,6 +441,7 @@ export type EventType =
   | "video.completed" // → toast + desktop notification
   | "video.error"
   | "brain.updated"
+  | "ad.updated" // ads (tree map) or competitor ads changed
   | "asset.created"
   | "asset.updated"
   | "job.updated"

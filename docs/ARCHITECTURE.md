@@ -30,6 +30,11 @@ All three share one SQLite file:  $PHANTOM_HOME/studio.db   (node:sqlite, WAL)
 | Worker | `src/server/worker/**` | Polls `jobs`, runs one handler per `JobKind`. |
 | Tool | `bin/ps.ts`, `src/server/tool/**` | CLI the agent calls to read/write studio state and generate media. |
 
+## Tree map & Competitors (added)
+- Tables `ads` (ideas / live ads under a product + angle) and `competitor_ads` (a competitor's ads; media paths relative to PHANTOM_HOME, not Library assets). Repo: `ads`, `competitorAds`. Event: `ad.updated`.
+- Read models in `src/server/views.ts`: `GET /api/tree` (products, angles, ads + Create videos, assets used) and `GET /api/competitors` (competitors with ads + summary).
+- Writes: `/api/ads`, `/api/ads/:id`, `POST /api/competitors/ads`, `DELETE /api/competitors/ads/:id`; agent: `./phantom ad …`, `./phantom competitor …`.
+
 ## Next.js 16 notes
 - `cacheComponents` is OFF (local, fully dynamic app). Don't export `dynamic`/`revalidate` from routes.
 - Route handler params are a Promise: `{ params }: { params: Promise<{ id: string }> }` → `const { id } = await params`.

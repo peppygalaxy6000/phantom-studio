@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pin, PinOff, Pencil, Sparkles, Trash2, MoreHorizontal, ExternalLink, Check, Clapperboard } from "lucide-react";
-import { Badge, Button, Card, IconButton, Input, Menu, Modal, Textarea, cx, useToast, Field } from "@/components/ui";
+import { Badge, Button, Card, IconButton, Input, Menu, Modal, Prose, Textarea, cx, useToast, Field } from "@/components/ui";
 import { api, assetThumbUrl } from "@/lib/client";
 import type { BrainItem, ID } from "@/lib/types";
 import { DataField } from "./fields";
@@ -277,7 +277,9 @@ export function ItemCard({
             </div>
           </div>
           {item.body && (
-            <p className={cx("mt-1.5 text-[13.5px] leading-relaxed whitespace-pre-wrap text-ink-3", !expanded && long && "line-clamp-4")}>{item.body}</p>
+            <div className={cx("mt-1.5", !expanded && long && "max-h-[6.4rem] overflow-hidden [mask-image:linear-gradient(to_bottom,black_70%,transparent)]")}>
+              <Prose text={item.body} />
+            </div>
           )}
           {long && (
             <button className="mt-1 text-[12px] font-medium text-violet-700 hover:underline" onClick={() => setExpanded(!expanded)}>

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Brain, Clapperboard, FolderOpen, Settings2, Sparkles, ChevronDown, Plus, Check } from "lucide-react";
+import { Brain, Clapperboard, FolderOpen, GitBranch, Settings2, Sparkles, ChevronDown, Plus, Check, Swords } from "lucide-react";
 import { cx, Kbd, Menu, Modal, Button, Input, Field, useToast } from "@/components/ui";
 import { api, useStudio } from "@/lib/client";
 import type { Brand } from "@/lib/types";
@@ -12,6 +12,8 @@ const TABS = [
   { href: "/brain", label: "Brain", icon: Brain },
   { href: "/create", label: "Create", icon: Clapperboard },
   { href: "/library", label: "Library", icon: FolderOpen },
+  { href: "/tree", label: "Tree map", icon: GitBranch },
+  { href: "/competitors", label: "Competitors", icon: Swords },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -45,7 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={t.href}
                   href={t.href}
                   className={cx(
-                    "flex h-9 items-center gap-2 rounded-xl px-3.5 text-sm font-medium transition",
+                    "flex h-9 items-center gap-2 rounded-xl px-3 text-sm font-medium whitespace-nowrap transition",
                     active ? "bg-white text-ink shadow-[0_1px_3px_rgb(18_18_22/0.08),0_0_0_1px_rgb(18_18_22/0.04)]" : "text-ink-3 hover:bg-white/60 hover:text-ink",
                   )}
                 >
@@ -89,8 +91,8 @@ function CommandBarButton() {
       className="flex h-9 items-center gap-2 rounded-xl border border-line bg-white/60 pr-2 pl-3 text-sm text-ink-3 transition hover:border-violet-300 hover:bg-white hover:text-ink"
     >
       <Sparkles className="size-4 text-violet-600" />
-      Ask the agent…
-      <span className="ml-3 flex gap-0.5">
+      <span className="hidden whitespace-nowrap xl:inline">Ask the agent…</span>
+      <span className="ml-1 flex gap-0.5 xl:ml-3">
         <Kbd>⌘</Kbd>
         <Kbd>K</Kbd>
       </span>
@@ -125,7 +127,7 @@ function BrandSwitcher() {
       <Menu
         align="left"
         trigger={
-          <button className="flex h-9 items-center gap-2 rounded-xl border border-line bg-white/70 pr-2 pl-2.5 text-sm font-medium text-ink transition hover:border-violet-300 hover:bg-white">
+          <button className="flex h-9 items-center gap-2 rounded-xl border border-line bg-white/70 pr-2 pl-2.5 text-sm font-medium whitespace-nowrap text-ink transition hover:border-violet-300 hover:bg-white">
             <span className="flex size-5 items-center justify-center rounded-md bg-gradient-to-br from-violet-400 to-violet-700 text-[10px] font-bold text-white">
               {(brand?.name ?? "?").slice(0, 1).toUpperCase()}
             </span>

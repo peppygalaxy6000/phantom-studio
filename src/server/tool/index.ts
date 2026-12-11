@@ -2,9 +2,9 @@
 // Every command prints one JSON document to stdout. Errors print {"error": "..."} and exit 1.
 import fs from "node:fs";
 import path from "node:path";
-import type { Asset, BrainItem, BrainSection, Capability, ID, JobKind, VideoBrief } from "@/lib/types";
-import { BRAIN_SECTIONS } from "@/lib/types";
-import { assets, brain, brands, chat, costs, getSettings, jobs, providers, videos } from "@/server/repo";
+import type { Ad, Asset, BrainItem, BrainSection, Capability, CompetitorAd, ID, JobKind, VideoBrief } from "@/lib/types";
+import { AD_STATUSES, BRAIN_SECTIONS } from "@/lib/types";
+import { ads, assets, brain, brands, chat, competitorAds, costs, getSettings, jobs, providers, videos } from "@/server/repo";
 import { absPath, brandDir } from "@/server/paths";
 import { listFormats, getFormat, installFormat, skillPath } from "@/server/formats";
 import { generate, pickProvider } from "@/server/providers";
@@ -193,6 +193,75 @@ const commands: Record<string, Cmd> = {
       return { ok: true };
     }
     throw new Error("brain list|add|update|delete");
+  },
+
+  // competitor ads (Competitors page)
+  competitor: (a) => {
+    const sub = a._[1];
+    const brandId = needBrand(a);
+    if (sub === "ads") return competitorAds.list(brandId, a._[2]);
+    if (sub === "add-ads") {
+      const id = a._[2];
+      const comp = id ? brain.get(id) : null;
+      if (!comp || comp.section !== "competitor" || comp.brandId !== brandId) throw new Error("competitor add-ads <competitorBrainItemId> --file ads.json");
+      const input = jsonInput<Partial<CompetitorAd> | Partial<CompetitorAd>[]>(a);
+      const list = Array.isArray(input) ? input : [input];
+      const saved = list.map((x) =>
+        competitorAds.upsert({
+          brandId,
+          competitorId: comp.id,
+          libraryUrl: x.libraryUrl ?? null,
+          startDate: x.startDate ?? null,
+          daysRunning:
+            typeof x.daysRunning === "number" ? x.daysRunning : x.startDate ? Math.max(0, Math.floor((Date.now() - new Date(x.startDate).getTime()) / 86_400_000)) : null,
+          active: x.active ?? true,
+          format: x.format ?? "",
+          hook: x.hook ?? "",
+          copy: x.copy ?? "",
+          platforms: Array.isArray(x.platforms) ? x.platforms.map(String) : [],
+          notes: x.notes ?? "",
+        }),
+      );
+      log(`Competitors: saved ${saved.length} ad(s) for ${comp.title}`);
+      return saved;
+    }
+    if (sub === "delete-ad") {
+      if (!a._[2]) throw new Error("competitor delete-ad <id>");
+      competitorAds.remove(a._[2]);
+      return { ok: true };
+    }
+    throw new Error("competitor ads [competitorId] | add-ads <competitorId> --file ads.json | delete-ad <id>");
+  },
+
+  // ads on the Tree map (ideas and live ads)
+  ad: (a) => {
+    const sub = a._[1];
+    const brandId = needBrand(a);
+    if (sub === "list") return ads.list(brandId);
+    if (sub === "add") {
+      const input = jsonInput<Partial<Ad> | Partial<Ad>[]>(a);
+      const list = Array.isArray(input) ? input : [input];
+      return list.map((x) => {
+        if (!x.title?.trim()) throw new Error("title is required");
+        if (x.status && !AD_STATUSES.includes(x.status)) throw new Error(`status must be one of ${AD_STATUSES.join(", ")}`);
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { id: _i, brandId: _b, createdAt: _c, updatedAt: _u, ...rest } = x;
+        return ads.create({ ...rest, brandId, title: x.title.trim(), source: x.source ?? "idea" });
+      });
+    }
+    if (sub === "update") {
+      const id = a._[2];
+      if (!id || !ads.get(id)) throw new Error("ad update <id> --json '{...}'");
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { id: _i, brandId: _b, createdAt: _c, updatedAt: _u, ...patch } = jsonInput<Partial<Ad>>(a);
+      return ads.update(id, patch);
+    }
+    if (sub === "delete") {
+      if (!a._[2]) throw new Error("ad delete <id>");
+      ads.remove(a._[2]);
+      return { ok: true };
+    }
+    throw new Error("ad list|add|update|delete");
   },
 
   // videos

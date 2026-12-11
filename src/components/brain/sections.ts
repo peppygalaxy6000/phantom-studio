@@ -172,6 +172,7 @@ export const SECTIONS: SectionDef[] = [
     fields: [
       { key: "url", label: "Website", type: "url", placeholder: "https://…" },
       { key: "adLibraryUrl", label: "Meta Ad Library URL", type: "url", placeholder: "https://www.facebook.com/ads/library/?…" },
+      { key: "country", label: "Country", type: "text", placeholder: "US" },
       { key: "notes", label: "Observations", type: "chips", placeholder: "Add an observation" },
     ],
     target: 1,

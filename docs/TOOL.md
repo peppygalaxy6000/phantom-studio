@@ -36,7 +36,17 @@ Recommended `data` shapes:
 - persona `{age, gender, pains[], desires[], objections[], language[], where[]}`
 - angle `{personaId, productId, enemy, promise, status: idea|approved|testing|winner|dead}`
 - hook `{angleId, type, status: idea|approved|used|winner}`
-- competitor `{url, adLibraryUrl, notes[]}`
+- competitor `{url, adLibraryUrl, country, notes[]}`
+
+## Competitor ads and ads (Competitors page, Tree map)
+| Command | What it does |
+|---|---|
+| `./phantom competitor ads [competitorId]` | Competitor ads, longest-running first. |
+| `./phantom competitor add-ads <competitorId> --file ads.json` | Save one ad or an array: `{libraryUrl, startDate: "YYYY-MM-DD", daysRunning, format, hook, copy, platforms[], notes}`. Same libraryUrl updates the existing ad. |
+| `./phantom competitor delete-ad <id>` | Delete one. |
+| `./phantom ad list` | Ads on the Tree map (ideas and live ads). |
+| `./phantom ad add --file ads.json` | One ad or an array: `{title, productId, angleId, status: idea|approved|in_production|ready|live|paused|winner|dead, format, hook, script, outline, reference: {brand, url, why}}`. |
+| `./phantom ad update <id> --json '{…}'` · `./phantom ad delete <id>` | Change or remove one. |
 
 ## Videos
 | Command | What it does |

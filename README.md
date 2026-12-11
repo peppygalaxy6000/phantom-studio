@@ -22,6 +22,8 @@ Runs on your computer. Free and open source.
 | **🧠 Brain** | Paste your website or store link and the agent fills in your brand, products, customers, angles, hooks, voice and rules. Edit anything by hand or with AI. Optional Shopify and Meta connections. |
 | **🎬 Create** | Pick a format, say what the video is about, choose an angle and hook. The agent writes the script, builds a storyboard and makes the reference images, then **waits for your OK** before spending credits on video. Cards move across the board on their own. |
 | **📚 Library** | Uploads, product images and every finished video in one place. Generated clips are tagged and filed as reusable B-roll automatically, so you stop paying for the same shot twice. |
+| **🌳 Tree map** | Every product, angle and ad on one pan-and-zoom canvas. Click any box for the creative, hook, script, reference ad and (once Meta is connected) real numbers. |
+| **⚔️ Competitors** | The brands you watch and the ads they keep running, longest-running first, with formats mix and a gallery per competitor. |
 | **⌘K Agent** | Ask in plain words: "make 3 UGC videos for my best angle", "write 10 hooks about the 3am wake-up", "fill my Brain from this link". |
 
 ### An ad it made

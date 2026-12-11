@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plus, Sparkles, Brain as BrainIcon, Clapperboard, Download, Lightbulb, X, Wand2 } from "lucide-react";
+import { Plus, Sparkles, Brain as BrainIcon, Clapperboard, Download, Lightbulb, Swords, X, Wand2 } from "lucide-react";
 import { Button, Card, EmptyState, Modal, Spinner, cx, useConfirm, useToast } from "@/components/ui";
 import { useApi, useStudio } from "@/lib/client";
 import type { Brand, BrainItem, BrainSection, ID } from "@/lib/types";
@@ -156,13 +156,14 @@ function SectionView({ brand, section, items, onBrandChanged }: { brand: Brand; 
   const { confirm, dialog } = useConfirm();
   const { push } = useToast();
   const [pulling, setPulling] = useState<ID | null>(null);
+  const router = useRouter();
 
   const pullAds = async (c: BrainItem) => {
     setPulling(c.id);
     try {
       const d = c.data as { adLibraryUrl?: string; url?: string };
       await startBrainJob(brand.id, "brain.adlibrary", { query: d.adLibraryUrl || c.title, competitorId: c.id });
-      push({ title: `Pulling ${c.title}'s ads`, body: "They'll land in your Library as references.", tone: "success" });
+      push({ title: `Pulling ${c.title}'s ads`, body: "They'll appear on the Competitors page.", tone: "success" });
     } catch (e) {
       push({ title: "Couldn't start", body: (e as Error).message, tone: "error" });
     } finally {
@@ -204,6 +205,11 @@ function SectionView({ brand, section, items, onBrandChanged }: { brand: Brand; 
           <p className="mt-1 text-sm text-ink-3">{def.blurb}</p>
         </div>
         <div className="flex items-center gap-2">
+          {section === "competitor" && (
+            <Button icon={<Swords className="size-4" />} onClick={() => router.push("/competitors")}>
+              Competitors page
+            </Button>
+          )}
           {aiAction}
           <Button variant="primary" icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>
             Add {def.singular.toLowerCase()}

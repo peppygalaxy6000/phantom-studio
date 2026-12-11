@@ -112,7 +112,7 @@ Every item has **edit**, **delete** (asks first), **pin** (pinned items sort fir
 
 ### Competitors
 
-Add a competitor with their Ad Library link and click **Pull their ads**. The agent collects their running ads into the Brain and Library as references.
+Add a competitor with their Ad Library link and click **Pull their ads**. The agent saves their running ads (hook, format, start date, how long each has run) and adds angle ideas that would beat them. Everything shows on the **Competitors** page (see section 5b).
 
 ### Connections (optional)
 
@@ -234,6 +234,28 @@ Everything for a brand in one place: uploads, product photos, every finished vid
 - **Asset panel**: preview, then edit the name, tags, folder and description. **Re-tag with AI**, **Use in new video** (opens New video with it as a reference), **Download**, **Delete** (removes the file too). Finished videos link back to the video they came from.
 
 **Why B-roll matters**: when rendering, the agent searches your B-roll for clips that fit a scene and reuses them instead of paying to generate new ones. New clips it renders are filed as B-roll too, so the library grows as you make videos.
+
+---
+
+## 5a. Tree map
+
+Every product, its angles and the ads under each angle on one canvas: **Product → Angle → Ad**, one colour per level, the level written on every box. Drag to pan, scroll to zoom, use the minimap for big trees. It opens framed on the product with the most ads.
+
+- **Ads** are ideas (dashed grey border, no file yet), videos from the Create board, and ads imported as live on Meta. Ads with no angle sit under **Live on Meta** or **No angle yet**.
+- **Click a box** to open it: a product shows its photos, details and angles; an angle its enemy, promise, status and ads; an ad its creative, hook, script, outline, reference ad and performance.
+- **Performance** numbers only ever come from Meta. Until Meta is connected each one says *Connect Meta to see*; nothing is estimated.
+- The agent adds ad ideas with `./phantom ad add` (see `docs/TOOL.md`).
+
+## 5b. Competitors
+
+The brands you watch and the ads they keep paying for. The overview shows ads per competitor, the formats they run and the longest-running ads first: an ad that has run for months is an ad that works. Each competitor has its own tab with their site, Ad Library link, notes, and a gallery of their ads (start date, days running, format, hook, platforms, link out).
+
+- **Pull their ads** starts the Ad Library job for that competitor. **Add an ad** saves one you saw by hand.
+- Competitors themselves are Brain items (section Competitors), so the agent reads them when it writes angles.
+
+### Importing a brand from a file
+
+`npx tsx scripts/seed-from-json.ts <seed.json> [--home <dir>] [--replace] [--activate]` imports a brand, its Brain, competitors with their ads, and ad ideas from one JSON file. Re-running it updates instead of duplicating. `examples/halo-sleep/seed.json` shows the shape.
 
 ---
 

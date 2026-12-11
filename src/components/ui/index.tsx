@@ -501,3 +501,83 @@ export function useConfirm() {
   );
   return { confirm, dialog };
 }
+
+// ─── Prose (light markdown) ─────────────────────────────────────────────────
+// Renders the markdown agents write in Brain bodies and scripts: headings, lists, **bold**, *italic*, [links](url).
+// No HTML is ever injected: text becomes React nodes.
+function inline(text: string, key: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  const re = /(\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\))/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  let i = 0;
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    const k = `${key}-${i++}`;
+    if (m[2]) out.push(<strong key={k} className="font-semibold text-ink-2">{m[2]}</strong>);
+    else if (m[3]) out.push(<em key={k}>{m[3]}</em>);
+    else if (m[4])
+      out.push(
+        <a key={k} href={m[5]} target="_blank" rel="noreferrer" className="text-violet-700 underline decoration-violet-300 underline-offset-2 hover:text-violet-900">
+          {m[4]}
+        </a>,
+      );
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+export function Prose({ text, className }: { text: string; className?: string }) {
+  const blocks: ReactNode[] = [];
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  let list: { ordered: boolean; items: string[] } | null = null;
+  let para: string[] = [];
+  const flushPara = () => {
+    if (para.length) blocks.push(<p key={`p${blocks.length}`}>{inline(para.join(" "), `p${blocks.length}`)}</p>);
+    para = [];
+  };
+  const flushList = () => {
+    if (!list) return;
+    const L = list.ordered ? "ol" : "ul";
+    const k = `l${blocks.length}`;
+    blocks.push(
+      <L key={k} className={cx("flex flex-col gap-1 pl-5", list.ordered ? "list-decimal" : "list-disc marker:text-violet-400")}>
+        {list.items.map((it, i) => (
+          <li key={i}>{inline(it, `${k}-${i}`)}</li>
+        ))}
+      </L>,
+    );
+    list = null;
+  };
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    const h = /^(#{1,4})\s+(.*)$/.exec(line);
+    const li = /^\s*(?:[-*•]|(\d+)[.)])\s+(.*)$/.exec(line);
+    if (!line.trim()) {
+      flushPara();
+      flushList();
+    } else if (h) {
+      flushPara();
+      flushList();
+      blocks.push(
+        <div key={`h${blocks.length}`} className={cx("font-medium text-ink", h[1].length <= 2 ? "mt-1 text-[15px]" : "text-[13.5px]")}>
+          {inline(h[2], `h${blocks.length}`)}
+        </div>,
+      );
+    } else if (li) {
+      flushPara();
+      const ordered = !!li[1];
+      if (!list || list.ordered !== ordered) {
+        flushList();
+        list = { ordered, items: [] };
+      }
+      list.items.push(li[2]);
+    } else {
+      flushList();
+      para.push(line.trim());
+    }
+  }
+  flushPara();
+  flushList();
+  return <div className={cx("flex flex-col gap-2 text-[13.5px] leading-relaxed text-ink-3", className)}>{blocks}</div>;
+}

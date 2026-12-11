@@ -1,0 +1,63 @@
+{
+  "brand": {
+    "name": "Halo Sleep Co.",
+    "url": "https://halosleep.example",
+    "tagline": "Sleep through the 3am wake-up. No melatonin.",
+    "colors": ["#1f1b3a", "#b1a3e6", "#f4efe6"],
+    "fonts": ["Instrument Serif", "Inter Tight"],
+    "language": "en"
+  },
+  "brain": [
+    {
+      "section": "product",
+      "title": "Halo Night Gummies",
+      "body": "A nightly gummy with **magnesium glycinate** and **L-theanine**, made for people who fall asleep fine but wake up at 3am.\n\n- No melatonin, so no groggy mornings\n- 60-night guarantee",
+      "data": { "price": "$34/mo", "url": "https://halosleep.example/gummies" }
+    }
+  ],
+  "competitors": [
+    {
+      "name": "Nocturne Labs",
+      "country": "US",
+      "url": "https://nocturne.example",
+      "adLibraryUrl": "https://www.facebook.com/ads/library/?q=nocturne%20labs",
+      "summary": "Melatonin-first sleep gummies sold on **speed**: 'asleep in 20 minutes'. Heavy on founder-led UGC and before/after sleep-tracker screenshots.",
+      "notes": ["Leans on sleep-tracker proof", "Never talks about the 3am wake-up", "Discounts the first month hard"],
+      "ads": [
+        { "id": "n1", "libraryUrl": "https://www.facebook.com/ads/library/?id=demo-n1", "startDate": "2026-08-02", "daysRunning": 131, "format": "UGC talking head", "hook": "I was asleep before my podcast intro ended.", "copy": "20 minutes. That's how long it takes. Try Nocturne free for your first week.", "platforms": ["facebook", "instagram"] },
+        { "id": "n2", "libraryUrl": "https://www.facebook.com/ads/library/?id=demo-n2", "startDate": "2026-09-14", "daysRunning": 88, "format": "Sleep-tracker screenshot", "hook": "My sleep score went from 61 to 88 in a week.", "copy": "Real data from real customers.", "platforms": ["instagram"] },
+        { "id": "n3", "libraryUrl": "https://www.facebook.com/ads/library/?id=demo-n3", "startDate": "2026-11-20", "daysRunning": 21, "format": "Static offer", "hook": "50% off your first month. Tonight only.", "platforms": ["facebook"] }
+      ]
+    },
+    {
+      "name": "Velvet Night",
+      "country": "UK",
+      "url": "https://velvetnight.example",
+      "adLibraryUrl": "https://www.facebook.com/ads/library/?q=velvet%20night",
+      "summary": "Premium magnesium spray sold as a **wind-down ritual**. Beautiful product shots, almost no problem-agitation.",
+      "notes": ["Ritual and aesthetics over outcomes", "Long-running static carousels"],
+      "ads": [
+        { "id": "v1", "libraryUrl": "https://www.facebook.com/ads/library/?id=demo-v1", "startDate": "2026-07-10", "daysRunning": 154, "format": "Static carousel", "hook": "Your 9pm ritual, in one spray.", "platforms": ["facebook", "instagram"] },
+        { "id": "v2", "libraryUrl": "https://www.facebook.com/ads/library/?id=demo-v2", "startDate": "2026-10-30", "daysRunning": 42, "format": "Faceless voiceover", "hook": "What your nervous system needs after 8pm.", "platforms": ["instagram", "tiktok"] }
+      ]
+    },
+    {
+      "name": "Snoozy Bear",
+      "country": "US",
+      "url": "https://snoozybear.example",
+      "summary": "Kids-and-parents sleep gummies. Funny mom-skits; testing the 'tired mom' angle we also use.",
+      "notes": ["Tests the same 'tired mom' audience", "Skits outperform their statics"],
+      "ads": [
+        { "id": "s1", "libraryUrl": "https://www.facebook.com/ads/library/?id=demo-s1", "startDate": "2026-09-01", "daysRunning": 101, "format": "Skit", "hook": "POV: it's 3am and the only one awake is you.", "platforms": ["facebook", "instagram", "tiktok"] }
+      ]
+    }
+  ],
+  "concepts": [
+    { "id": "h1", "product": "Halo Night Gummies", "angle": "The melatonin hangover", "format": "Casual yapper", "title": "Melatonin made me a zombie", "hook_en": "Melatonin got me to sleep. It also made me a zombie until noon.", "outline": "Problem → why melatonin does that → switch to Halo → clear mornings.", "script_en": "Melatonin got me to sleep. It also made me a zombie until noon.\n\nTurns out that groggy feeling has a name: the melatonin hangover.\n\nHalo has zero melatonin. Magnesium and L-theanine, that's it.\n\nI sleep through the night and I actually remember my mornings now.", "reference": { "brand": "Nocturne Labs", "url": "https://www.facebook.com/ads/library/?id=demo-n1", "why": "Their founder-led UGC has run 130+ days; same talking-head shape, opposite promise." } },
+    { "id": "h2", "product": "Halo Night Gummies", "angle": "It's a 3am problem, not a bedtime problem", "format": "Faceless AI voiceover", "title": "The 3am clock", "hook_en": "You don't have a sleep problem. You have a 3am problem.", "script_en": "You fall asleep fine. Then 3:07am. Every night.\n\nMost sleep aids are built for bedtime. Halo is built for the wake-up." },
+    { "id": "h3", "product": "Halo Night Gummies", "angle": "It's a 3am problem, not a bedtime problem", "format": "Native caption", "title": "Things only 3am wakers know", "hook_en": "Things only 3am wakers know (a thread)" },
+    { "id": "h4", "product": "Halo Night Gummies", "angle": "Break the coffee loop", "format": "Drama", "title": "Third coffee at 2pm", "hook_en": "If you need a third coffee by 2pm, it's not the coffee's fault.", "reference": { "brand": "Snoozy Bear", "url": "https://www.facebook.com/ads/library/?id=demo-s1", "why": "Their skits beat their statics; a short drama for the same tired audience." } },
+    { "id": "h5", "product": "Halo Night Gummies", "angle": "The supplement graveyard", "format": "Talking-object interview", "title": "Interviewing my supplement cabinet", "hook_en": "I interviewed every sleep supplement I gave up on." },
+    { "id": "h6", "product": "Halo Night Gummies", "angle": "Two ingredients, real doses", "format": "Authority yapper", "title": "Read the label in 5 seconds", "hook_en": "Flip your sleep gummy over. Can you read the doses in five seconds?" }
+  ]
+}

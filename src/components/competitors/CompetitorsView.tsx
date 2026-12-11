@@ -123,7 +123,7 @@ function Overview({ data, onOpen, onOpenAd }: { data: View; onOpen: (id: string)
           <Bars rows={data.competitors.map((c) => ({ label: c.title, n: c.ads.length, onClick: () => onOpen(c.id) }))} />
         </Card>
         <Card className="p-5">
-          <div className="label-caps mb-3">Formats they run</div>
+          <div className="label-caps mb-3">Formats they run (grouped)</div>
           {s.formats.length ? <Bars rows={s.formats.map((f) => ({ label: f.format, n: f.count }))} /> : <p className="text-sm text-ink-3">No ads collected yet.</p>}
         </Card>
       </div>
@@ -292,7 +292,7 @@ function CompetitorPanel({ c, onOpenAd }: { c: Competitor; onOpenAd: (a: Competi
 function AdThumb({ ad, className }: { ad: CompetitorAd; className?: string }) {
   if (ad.screenshotPath)
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={fileUrl(ad.screenshotPath)} alt="" className={cx("object-cover object-top", className)} />;
+    return <img src={fileUrl(ad.screenshotPath)} alt="" className={cx("object-cover object-center", className)} />;
   if (ad.videoPath) return <video src={`${fileUrl(ad.videoPath)}#t=0.1`} muted playsInline preload="metadata" className={cx("object-cover", className)} />;
   return (
     <div className={cx("flex items-center justify-center bg-gradient-to-br from-violet-100 to-white p-4 text-center font-serif text-[17px] leading-snug text-ink-2", className)}>

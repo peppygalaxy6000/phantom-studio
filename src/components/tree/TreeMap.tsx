@@ -197,8 +197,8 @@ function ProductPopup({ view, id, onClose, onOpen }: { view: TreeView; id: ID; o
   const p = view.products.find((x) => x.id === id);
   if (!p) return null;
   const d = p.data as { price?: string; url?: string; imageAssetIds?: ID[]; benefits?: string[]; features?: string[]; objections?: string[]; proof?: string[] };
-  const angles = view.angles.filter((a) => angleProduct(a, view.products) === p.id);
   const ads = view.ads.filter((a) => adProduct(a, view) === p.id);
+  const angles = view.angles.filter((a) => angleProduct(a, view.products) === p.id || ads.some((x) => x.angleId === a.id));
   const images = (d.imageAssetIds ?? []).filter((x) => view.assets[x]);
   return (
     <Modal open onClose={onClose} width={860} title={<PopupTitle level="product" title={p.title} />} sub={`Product · ${angles.length} angles · ${ads.length} ads`}>

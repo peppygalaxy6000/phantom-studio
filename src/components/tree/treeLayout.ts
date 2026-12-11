@@ -152,12 +152,13 @@ export function buildTree(view: TreeView): { nodes: Node<TreeNodeData>[]; edges:
   const roots: LayoutNode[] = productIds.map((pid) => {
     const product = view.products.find((p) => p.id === pid) ?? null;
     const ads = view.ads.filter((a) => adProduct(a, view) === pid);
-    const angles = view.angles.filter((a) => angleProduct(a, view.products) === pid);
+    // An angle sits under its own product, and also under any other product that has ads for it.
+    const angles = view.angles.filter((a) => angleProduct(a, view.products) === pid || ads.some((x) => x.angleId === a.id));
     const angleNodes: LayoutNode[] = angles.map((angle) => {
       const mine = ads.filter((a) => a.angleId === angle.id);
       const d = angle.data as { status?: string; enemy?: string };
       return {
-        id: `angle:${angle.id}`,
+        id: `angle:${pid}:${angle.id}`,
         data: {
           level: "angle",
           entityId: angle.id,

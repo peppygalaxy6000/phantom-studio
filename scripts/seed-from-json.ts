@@ -126,7 +126,7 @@ async function main() {
       ? brain.update(cur.id, { body, data: { ...cur.data, ...data }, source: "import" })!
       : brain.create({ brandId: brand!.id, section: section as never, title: title.trim(), body, data, source: "import" });
   };
-  if (seed.brand.tagline && !(seed.brain ?? []).some((b) => b.section === "branding")) {
+  if (seed.brand.tagline) {
     upsertBrain("branding", "Tagline", seed.brand.tagline, {});
   }
   for (const it of seed.brain ?? []) {
@@ -222,6 +222,18 @@ async function main() {
         : null,
       data: { seedId: c.id, translations: tr },
     });
+  }
+  // No hooks in the Brain yet: the concepts' hooks become hook items under their angle.
+  if (!(seed.brain ?? []).some((b) => b.section === "hook")) {
+    for (const c of seed.concepts ?? []) {
+      const hook = c.hook_en ?? c.hook;
+      if (!hook) continue;
+      upsertBrain("hook", hook, c.hook_pl ? `${language ?? "Translation"}: ${c.hook_pl}` : "", {
+        angleId: find("angle", c.angle)?.id,
+        type: c.format,
+        status: c.status === "idea" || !c.status ? "idea" : "approved",
+      });
+    }
   }
   console.log(`Ads: ${(seed.ownAds ?? []).length} own, ${(seed.concepts ?? []).length} concepts`);
 

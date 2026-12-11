@@ -2,6 +2,19 @@
 import { ads, assets, brain, competitorAds, integrations, videos } from "./repo";
 import type { Ad, CompetitorsView, ID, TreeView, Video } from "@/lib/types";
 
+/** Groups free-text ad formats into a few families so the mix reads at a glance. */
+export function formatFamily(format: string): string {
+  const f = format.toLowerCase();
+  if (!f.trim()) return "Unknown";
+  if (f.includes("carousel")) return "Carousel";
+  if (f.includes("static") || f.includes("image") || f.includes("packshot")) return "Static image";
+  if (/(authority|vet|doctor|expert)/.test(f)) return "Authority / expert video";
+  if (/(ugc|creator|yapper|talking|testimonial|review video)/.test(f)) return "UGC / creator video";
+  if (/(animat|3d|cartoon|song)/.test(f)) return "Animated";
+  if (/(video|b-roll|demo|reel|clip)/.test(f)) return "Other video";
+  return format.trim();
+}
+
 export function competitorsView(brandId: ID): CompetitorsView {
   const items = brain.list(brandId, "competitor");
   const all = competitorAds.list(brandId);
@@ -11,7 +24,7 @@ export function competitorsView(brandId: ID): CompetitorsView {
   const names = new Map(items.map((c) => [c.id, c.title]));
   const fmt = new Map<string, number>();
   for (const a of all) {
-    const f = a.format.trim() || "Unknown";
+    const f = formatFamily(a.format);
     fmt.set(f, (fmt.get(f) ?? 0) + 1);
   }
   return {
